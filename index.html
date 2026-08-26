@@ -43,12 +43,11 @@
             font-size: 0.95rem;
             margin-bottom: 1.5rem;
         }
-
         .input-group {
             display: flex;
             flex-direction: column;
             gap: 0.75rem;
-            margin-bottom: 1rem;
+            margin-bottom: 1.5rem;
         }
         input[type="text"] {
             background: #1e1e32;
@@ -68,7 +67,6 @@
         input[type="text"]::placeholder {
             color: #666;
         }
-
         button {
             background: #ffb3c6;
             color: #1e1e2f;
@@ -92,91 +90,45 @@
             transform: none;
         }
 
-        .mode-toggle {
-            display: flex;
-            gap: 0.5rem;
-            margin-bottom: 1rem;
-        }
-        .mode-toggle button {
-            background: #333;
-            color: #aaa;
-            font-size: 0.8rem;
-            padding: 0.4rem;
-            flex: 1;
-        }
-        .mode-toggle button.active {
-            background: #ffb3c6;
-            color: #1e1e2f;
-        }
-        .mode-toggle button:hover {
-            background: #444;
-        }
-        .mode-toggle button.active:hover {
-            background: #ff8fab;
-        }
-
-        /* ===== 結果表示 ===== */
         .result {
             margin-top: 1.5rem;
             padding: 1.2rem;
             border-radius: 12px;
             background: #1e1e32;
+            border-left: 4px solid #555;
             display: none;
         }
         .result.show {
             display: block;
         }
-        .result .profile {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            margin-bottom: 1rem;
+        .result.valid {
+            border-left-color: #7bed9f;
         }
-        .result .profile .avatar {
-            width: 80px;
-            height: 80px;
-            border-radius: 50%;
-            border: 3px solid #ffb3c6;
-            object-fit: cover;
-            flex-shrink: 0;
+        .result.invalid {
+            border-left-color: #ff6b6b;
         }
-        .result .profile .name-area {
-            flex: 1;
-        }
-        .result .profile .name-area .username {
-            font-family: 'Mochiy Pop One', sans-serif;
-            font-size: 1.3rem;
-            color: #ffb3c6;
-        }
-        .result .profile .name-area .global-name {
-            font-size: 0.9rem;
-            color: #aaa;
-        }
-        .result .profile .name-area .id {
-            font-size: 0.8rem;
-            color: #666;
-            font-family: 'Courier New', monospace;
-        }
-
-        .result .info-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 0.5rem 1rem;
-            margin-top: 0.5rem;
-            border-top: 1px solid #333;
-            padding-top: 0.75rem;
-        }
-        .result .info-grid .label {
-            font-size: 0.7rem;
-            color: #888;
+        .result .label {
+            font-size: 0.75rem;
             text-transform: uppercase;
+            color: #888;
+            letter-spacing: 1px;
             font-family: 'Mochiy Pop One', sans-serif;
         }
-        .result .info-grid .value {
-            font-size: 0.9rem;
-            color: #ddd;
-            text-align: right;
+        .result .value {
+            font-size: 1rem;
+            margin-top: 0.25rem;
             word-break: break-all;
+        }
+        .result .value .highlight {
+            color: #ffb3c6;
+            font-weight: bold;
+        }
+        .result .value .available {
+            color: #7bed9f;
+            font-weight: bold;
+        }
+        .result .value .error {
+            color: #ff6b6b;
         }
 
         .footer {
@@ -208,26 +160,9 @@
             to { transform: rotate(360deg); }
         }
 
-        .error-msg {
-            color: #ff6b6b;
-            text-align: center;
-            padding: 0.5rem;
-        }
-
         @media (max-width: 480px) {
             .container { padding: 1.5rem; }
             h1 { font-size: 1.4rem; }
-            .result .profile {
-                flex-direction: column;
-                text-align: center;
-            }
-            .result .info-grid {
-                grid-template-columns: 1fr;
-                text-align: center;
-            }
-            .result .info-grid .value {
-                text-align: center;
-            }
         }
     </style>
 </head>
@@ -235,40 +170,16 @@
 
     <div class="container">
         <h1>Account Info Viewer</h1>
-        <p class="sub">Token or User ID からアカウント情報を表示</p>
+        <p class="sub">User ID からアカウントの存在と作成日を確認（トークン不要）</p>
 
-        <!-- ===== モード切替 ===== -->
-        <div class="mode-toggle">
-            <button id="modeToken" class="active">Token</button>
-            <button id="modeId">User ID</button>
-        </div>
-
-        <!-- ===== 入力 ===== -->
         <div class="input-group">
-            <input type="text" id="inputField" placeholder="Token または User ID を入力" />
-            <button id="searchBtn">Search</button>
+            <input type="text" id="userIdInput" placeholder="User ID（18桁の数字）を入力" />
+            <button id="checkBtn">Check</button>
         </div>
 
-        <!-- ===== 結果 ===== -->
         <div class="result" id="resultArea">
-            <div class="profile">
-                <img class="avatar" id="avatar" src="" alt="avatar" />
-                <div class="name-area">
-                    <div class="username" id="username">--</div>
-                    <div class="global-name" id="globalName">--</div>
-                    <div class="id" id="userId">ID: --</div>
-                </div>
-            </div>
-            <div class="info-grid">
-                <span class="label">Created At</span>
-                <span class="value" id="createdAt">--</span>
-                <span class="label">Bot</span>
-                <span class="value" id="isBot">--</span>
-                <span class="label">Flags</span>
-                <span class="value" id="flags">--</span>
-                <span class="label">Banner</span>
-                <span class="value" id="banner">--</span>
-            </div>
+            <div class="label">Result</div>
+            <div class="value" id="resultContent"></div>
         </div>
 
         <div class="footer">
@@ -277,210 +188,77 @@
     </div>
 
     <script>
-        const inputField = document.getElementById('inputField');
-        const searchBtn = document.getElementById('searchBtn');
-        const modeToken = document.getElementById('modeToken');
-        const modeId = document.getElementById('modeId');
+        const userIdInput = document.getElementById('userIdInput');
+        const checkBtn = document.getElementById('checkBtn');
         const resultArea = document.getElementById('resultArea');
-        const avatar = document.getElementById('avatar');
-        const username = document.getElementById('username');
-        const globalName = document.getElementById('globalName');
-        const userId = document.getElementById('userId');
-        const createdAt = document.getElementById('createdAt');
-        const isBot = document.getElementById('isBot');
-        const flags = document.getElementById('flags');
-        const banner = document.getElementById('banner');
+        const resultContent = document.getElementById('resultContent');
 
-        let currentMode = 'token'; // 'token' or 'id'
-
-        // --- モード切替 ---
-        modeToken.addEventListener('click', () => {
-            currentMode = 'token';
-            modeToken.classList.add('active');
-            modeId.classList.remove('active');
-            inputField.placeholder = 'Token を入力';
-            resultArea.classList.remove('show');
+        userIdInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') checkUserId();
         });
 
-        modeId.addEventListener('click', () => {
-            currentMode = 'id';
-            modeId.classList.add('active');
-            modeToken.classList.remove('active');
-            inputField.placeholder = 'User ID（18桁の数字）を入力';
-            resultArea.classList.remove('show');
-        });
+        checkBtn.addEventListener('click', checkUserId);
 
-        // --- Enterキー対応 ---
-        inputField.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') search();
-        });
+        async function checkUserId() {
+            const userId = userIdInput.value.trim();
 
-        searchBtn.addEventListener('click', search);
-
-        // --- メイン処理 ---
-        async function search() {
-            const input = inputField.value.trim();
-            if (!input) {
-                showError('入力してください');
+            if (!userId) {
+                showResult(false, '⚠️ IDを入力してください', '');
                 return;
             }
 
-            resultArea.classList.remove('show');
-            searchBtn.disabled = true;
-            searchBtn.innerHTML = '<span class="spinner"></span> Searching...';
+            if (!/^\d{17,19}$/.test(userId)) {
+                showResult(false, '❌ 無効な形式（17〜19桁の数字）', '');
+                return;
+            }
+
+            checkBtn.disabled = true;
+            checkBtn.innerHTML = '<span class="spinner"></span> Checking...';
+            resultArea.classList.remove('show', 'valid', 'invalid');
 
             try {
-                if (currentMode === 'token') {
-                    await searchByToken(input);
+                // 公開APIでユーザー存在確認（認証なし）
+                const response = await fetch(`https://discord.com/api/v10/users/${userId}`);
+
+                // 作成日を計算（Snowflake）
+                const createdAtDate = new Date((userId / 4194304) + 1420070400000);
+                const createdAtStr = createdAtDate.toLocaleString('ja-JP');
+
+                if (response.ok) {
+                    showResult(true, `
+                        ✅ <span class="available">存在します</span><br>
+                        <span style="font-size:0.85rem; color:#aaa;">
+                            ID: ${userId}<br>
+                            作成日: ${createdAtStr}
+                        </span>
+                        <hr style="border-color:#444; margin: 8px 0;">
+                        <span style="font-size:0.8rem; color:#888;">
+                            💡 ユーザー名・アイコン・プロフィールを取得するには<br>
+                            Botトークンが必要です
+                        </span>
+                    `, 'valid');
+                } else if (response.status === 404) {
+                    showResult(false, `
+                        ❌ <span class="error">存在しません</span><br>
+                        <span style="font-size:0.85rem; color:#aaa;">
+                            ID: ${userId}<br>
+                            このユーザーは見つかりませんでした
+                        </span>
+                    `, '');
                 } else {
-                    await searchById(input);
+                    showResult(false, `❌ エラー（HTTP ${response.status}）`, '');
                 }
             } catch (error) {
-                showError('エラー: ' + error.message);
+                showResult(false, `❌ 通信エラー: ${error.message}`, '');
             } finally {
-                searchBtn.disabled = false;
-                searchBtn.innerHTML = 'Search';
+                checkBtn.disabled = false;
+                checkBtn.innerHTML = 'Check';
             }
         }
 
-        // --- Token で検索 ---
-        async function searchByToken(token) {
-            const response = await fetch('https://discord.com/api/v10/users/@me', {
-                headers: { 'Authorization': token }
-            });
-
-            if (!response.ok) {
-                if (response.status === 401) throw new Error('無効なトークンです');
-                throw new Error(`HTTP ${response.status}`);
-            }
-
-            const data = await response.json();
-            displayUser(data, token);
-        }
-
-        // --- User ID で検索 ---
-        async function searchById(userId) {
-            if (!/^\d{17,19}$/.test(userId)) {
-                throw new Error('IDは17〜19桁の数字です');
-            }
-
-            // トークンがないとユーザー情報は取れないので、トークン入力を促す
-            // ただし、Botトークンがあれば取れる
-            const token = prompt('Botトークンを入力してください（ユーザー情報取得のため）');
-            if (!token) {
-                throw new Error('Botトークンが必要です');
-            }
-
-            const response = await fetch(`https://discord.com/api/v10/users/${userId}`, {
-                headers: { 'Authorization': token }
-            });
-
-            if (!response.ok) {
-                if (response.status === 404) throw new Error('ユーザーが見つかりません');
-                if (response.status === 401) throw new Error('無効なトークンです');
-                throw new Error(`HTTP ${response.status}`);
-            }
-
-            const data = await response.json();
-            displayUser(data, null);
-        }
-
-        // --- 表示 ---
-        function displayUser(data, token) {
-            // 基本情報
-            const id = data.id;
-            const name = data.username || '--';
-            const global = data.global_name || '--';
-            const discriminator = data.discriminator || '0000';
-            const avatarHash = data.avatar;
-            const avatarUrl = avatarHash
-                ? `https://cdn.discordapp.com/avatars/${id}/${avatarHash}.png?size=256`
-                : `https://cdn.discordapp.com/embed/avatars/${parseInt(discriminator) % 5}.png`;
-
-            // 作成日（Snowflakeから）
-            const createdAtDate = new Date((id / 4194304) + 1420070400000);
-            const createdAtStr = createdAtDate.toLocaleString('ja-JP');
-
-            // Bot判定
-            const bot = data.bot ? '✅ Yes' : '❌ No';
-
-            // フラグ
-            const flagMap = {
-                1: 'Discord Employee',
-                2: 'Partnered Server Owner',
-                4: 'HypeSquad Events',
-                8: 'Bug Hunter Level 1',
-                16: 'House Bravery',
-                32: 'House Brilliance',
-                64: 'House Balance',
-                128: 'Early Supporter',
-                256: 'Team User',
-                512: 'Bug Hunter Level 2',
-                1024: 'Verified Bot',
-                2048: 'Early Verified Bot Developer',
-                4096: 'Discord Certified Moderator',
-                8192: 'Bot HTTP Interactions'
-            };
-            const flagsValue = data.public_flags || 0;
-            const flagList = [];
-            for (const [bit, name] of Object.entries(flagMap)) {
-                if (flagsValue & parseInt(bit)) flagList.push(name);
-            }
-            const flagStr = flagList.length > 0 ? flagList.join(', ') : 'None';
-
-            // バナー
-            const bannerHash = data.banner;
-            const bannerUrl = bannerHash
-                ? `https://cdn.discordapp.com/banners/${id}/${bannerHash}.png?size=256`
-                : 'None';
-
-            // DOMに反映
-            username.textContent = `${name}#${discriminator}`;
-            globalName.textContent = global;
-            userId.textContent = `ID: ${id}`;
-            avatar.src = avatarUrl;
-            avatar.alt = `${name}'s avatar`;
-            createdAt.textContent = createdAtStr;
-            isBot.textContent = bot;
-            flags.textContent = flagStr;
-            banner.textContent = bannerUrl;
-
-            resultArea.classList.add('show');
-        }
-
-        function showError(msg) {
-            resultArea.classList.remove('show');
-            // エラー表示用の簡易表示
-            resultArea.innerHTML = `<div class="error-msg">❌ ${msg}</div>`;
-            resultArea.classList.add('show');
-            // 3秒後に戻す
-            setTimeout(() => {
-                if (resultArea.querySelector('.error-msg')) {
-                    resultArea.classList.remove('show');
-                    resultArea.innerHTML = `
-                        <div class="profile">
-                            <img class="avatar" id="avatar" src="" alt="avatar" />
-                            <div class="name-area">
-                                <div class="username" id="username">--</div>
-                                <div class="global-name" id="globalName">--</div>
-                                <div class="id" id="userId">ID: --</div>
-                            </div>
-                        </div>
-                        <div class="info-grid">
-                            <span class="label">Created At</span>
-                            <span class="value" id="createdAt">--</span>
-                            <span class="label">Bot</span>
-                            <span class="value" id="isBot">--</span>
-                            <span class="label">Flags</span>
-                            <span class="value" id="flags">--</span>
-                            <span class="label">Banner</span>
-                            <span class="value" id="banner">--</span>
-                        </div>
-                    `;
-                    // 要素を再取得
-                    location.reload(); // 簡易対応
-                }
-            }, 3000);
+        function showResult(valid, message, type) {
+            resultArea.className = 'result show ' + (valid ? 'valid' : 'invalid');
+            resultContent.innerHTML = message;
         }
     </script>
 
