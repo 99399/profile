@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>Account Info Viewer</title>
+    <title>Token Profile Viewer</title>
 
     <link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Kiwi+Maru&display=swap" rel="stylesheet">
 
@@ -90,45 +90,82 @@
             transform: none;
         }
 
-        .result {
+        /* ===== プロフィール表示 ===== */
+        .profile {
             margin-top: 1.5rem;
-            padding: 1.2rem;
+            padding: 1.5rem;
             border-radius: 12px;
             background: #1e1e32;
-            border-left: 4px solid #555;
+            border-left: 4px solid #ffb3c6;
             display: none;
         }
-        .result.show {
+        .profile.show {
             display: block;
         }
-        .result.valid {
-            border-left-color: #7bed9f;
+        .profile .header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
         }
-        .result.invalid {
-            border-left-color: #ff6b6b;
+        .profile .header .avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 3px solid #ffb3c6;
+            object-fit: cover;
+            flex-shrink: 0;
         }
-        .result .label {
-            font-size: 0.75rem;
-            text-transform: uppercase;
-            color: #888;
-            letter-spacing: 1px;
+        .profile .header .name-area {
+            flex: 1;
+        }
+        .profile .header .name-area .username {
             font-family: 'Mochiy Pop One', sans-serif;
-        }
-        .result .value {
-            font-size: 1rem;
-            margin-top: 0.25rem;
-            word-break: break-all;
-        }
-        .result .value .highlight {
+            font-size: 1.3rem;
             color: #ffb3c6;
-            font-weight: bold;
         }
-        .result .value .available {
-            color: #7bed9f;
-            font-weight: bold;
+        .profile .header .name-area .global-name {
+            font-size: 0.9rem;
+            color: #aaa;
         }
-        .result .value .error {
+        .profile .header .name-area .id {
+            font-size: 0.8rem;
+            color: #666;
+            font-family: 'Courier New', monospace;
+        }
+
+        .profile .details {
+            border-top: 1px solid #333;
+            padding-top: 0.75rem;
+        }
+        .profile .details .row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.3rem 0;
+            font-size: 0.9rem;
+        }
+        .profile .details .row .label {
+            color: #888;
+            font-size: 0.8rem;
+        }
+        .profile .details .row .value {
+            color: #ddd;
+            text-align: right;
+            word-break: break-all;
+            max-width: 60%;
+        }
+        .profile .details .row .value .bot-badge {
+            background: #7289da;
+            color: #fff;
+            padding: 0.1rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.7rem;
+        }
+
+        .profile .error-msg {
             color: #ff6b6b;
+            text-align: center;
+            padding: 0.5rem;
         }
 
         .footer {
@@ -163,23 +200,65 @@
         @media (max-width: 480px) {
             .container { padding: 1.5rem; }
             h1 { font-size: 1.4rem; }
+            .profile .header {
+                flex-direction: column;
+                text-align: center;
+            }
+            .profile .details .row {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+            .profile .details .row .value {
+                max-width: 100%;
+                text-align: center;
+            }
         }
     </style>
 </head>
 <body>
 
     <div class="container">
-        <h1>Account Info Viewer</h1>
-        <p class="sub">User ID からアカウントの存在と作成日を確認（トークン不要）</p>
+        <h1>Token Profile Viewer</h1>
+        <p class="sub">Token からアカウントのプロフィールを表示</p>
 
         <div class="input-group">
-            <input type="text" id="userIdInput" placeholder="User ID（18桁の数字）を入力" />
-            <button id="checkBtn">Check</button>
+            <input type="text" id="tokenInput" placeholder="Token を貼り付けてね" />
+            <button id="checkBtn">View Profile</button>
         </div>
 
-        <div class="result" id="resultArea">
-            <div class="label">Result</div>
-            <div class="value" id="resultContent"></div>
+        <!-- ===== プロフィール表示エリア ===== -->
+        <div class="profile" id="profileArea">
+            <div class="header">
+                <img class="avatar" id="avatar" src="" alt="avatar" />
+                <div class="name-area">
+                    <div class="username" id="username">--</div>
+                    <div class="global-name" id="globalName">--</div>
+                    <div class="id" id="userId">ID: --</div>
+                </div>
+            </div>
+            <div class="details">
+                <div class="row">
+                    <span class="label">Created At</span>
+                    <span class="value" id="createdAt">--</span>
+                </div>
+                <div class="row">
+                    <span class="label">Bot</span>
+                    <span class="value" id="isBot">--</span>
+                </div>
+                <div class="row">
+                    <span class="label">Flags</span>
+                    <span class="value" id="flags">--</span>
+                </div>
+                <div class="row">
+                    <span class="label">Banner</span>
+                    <span class="value" id="banner">--</span>
+                </div>
+                <div class="row">
+                    <span class="label">Token Type</span>
+                    <span class="value" id="tokenType">--</span>
+                </div>
+            </div>
         </div>
 
         <div class="footer">
@@ -188,77 +267,184 @@
     </div>
 
     <script>
-        const userIdInput = document.getElementById('userIdInput');
+        const tokenInput = document.getElementById('tokenInput');
         const checkBtn = document.getElementById('checkBtn');
-        const resultArea = document.getElementById('resultArea');
-        const resultContent = document.getElementById('resultContent');
+        const profileArea = document.getElementById('profileArea');
+        const avatar = document.getElementById('avatar');
+        const username = document.getElementById('username');
+        const globalName = document.getElementById('globalName');
+        const userId = document.getElementById('userId');
+        const createdAt = document.getElementById('createdAt');
+        const isBot = document.getElementById('isBot');
+        const flags = document.getElementById('flags');
+        const banner = document.getElementById('banner');
+        const tokenType = document.getElementById('tokenType');
 
-        userIdInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') checkUserId();
+        tokenInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') viewProfile();
         });
 
-        checkBtn.addEventListener('click', checkUserId);
+        checkBtn.addEventListener('click', viewProfile);
 
-        async function checkUserId() {
-            const userId = userIdInput.value.trim();
+        async function viewProfile() {
+            const token = tokenInput.value.trim();
 
-            if (!userId) {
-                showResult(false, '⚠️ IDを入力してください', '');
-                return;
-            }
-
-            if (!/^\d{17,19}$/.test(userId)) {
-                showResult(false, '❌ 無効な形式（17〜19桁の数字）', '');
+            if (!token) {
+                showError('Tokenを入力してください');
                 return;
             }
 
             checkBtn.disabled = true;
-            checkBtn.innerHTML = '<span class="spinner"></span> Checking...';
-            resultArea.classList.remove('show', 'valid', 'invalid');
+            checkBtn.innerHTML = '<span class="spinner"></span> Loading...';
+            profileArea.classList.remove('show');
 
             try {
-                // 公開APIでユーザー存在確認（認証なし）
-                const response = await fetch(`https://discord.com/api/v10/users/${userId}`);
+                // Tokenの種類を判定（Botかユーザーか）
+                const tokenTypeResult = detectTokenType(token);
 
-                // 作成日を計算（Snowflake）
-                const createdAtDate = new Date((userId / 4194304) + 1420070400000);
-                const createdAtStr = createdAtDate.toLocaleString('ja-JP');
+                // APIリクエスト
+                const response = await fetch('https://discord.com/api/v10/users/@me', {
+                    headers: { 'Authorization': token }
+                });
 
-                if (response.ok) {
-                    showResult(true, `
-                        ✅ <span class="available">存在します</span><br>
-                        <span style="font-size:0.85rem; color:#aaa;">
-                            ID: ${userId}<br>
-                            作成日: ${createdAtStr}
-                        </span>
-                        <hr style="border-color:#444; margin: 8px 0;">
-                        <span style="font-size:0.8rem; color:#888;">
-                            💡 ユーザー名・アイコン・プロフィールを取得するには<br>
-                            Botトークンが必要です
-                        </span>
-                    `, 'valid');
-                } else if (response.status === 404) {
-                    showResult(false, `
-                        ❌ <span class="error">存在しません</span><br>
-                        <span style="font-size:0.85rem; color:#aaa;">
-                            ID: ${userId}<br>
-                            このユーザーは見つかりませんでした
-                        </span>
-                    `, '');
-                } else {
-                    showResult(false, `❌ エラー（HTTP ${response.status}）`, '');
+                if (!response.ok) {
+                    if (response.status === 401) throw new Error('無効なTokenです');
+                    throw new Error(`HTTP ${response.status}`);
                 }
+
+                const data = await response.json();
+
+                // 表示
+                displayProfile(data, tokenTypeResult);
+
             } catch (error) {
-                showResult(false, `❌ 通信エラー: ${error.message}`, '');
+                showError(error.message);
             } finally {
                 checkBtn.disabled = false;
-                checkBtn.innerHTML = 'Check';
+                checkBtn.innerHTML = 'View Profile';
             }
         }
 
-        function showResult(valid, message, type) {
-            resultArea.className = 'result show ' + (valid ? 'valid' : 'invalid');
-            resultContent.innerHTML = message;
+        function detectTokenType(token) {
+            // Botトークンは "MTE..." で始まることが多い（Base64）
+            // ユーザートークンは "ND..." で始まることが多い
+            if (token.startsWith('MTE') || token.startsWith('OTY')) {
+                return 'Bot Token';
+            } else if (token.startsWith('ND') || token.startsWith('MZ')) {
+                return 'User Token';
+            } else {
+                return 'Unknown';
+            }
+        }
+
+        function displayProfile(data, tokenTypeResult) {
+            const id = data.id;
+            const name = data.username || '--';
+            const global = data.global_name || '--';
+            const discriminator = data.discriminator || '0000';
+            const avatarHash = data.avatar;
+            const avatarUrl = avatarHash
+                ? `https://cdn.discordapp.com/avatars/${id}/${avatarHash}.png?size=256`
+                : `https://cdn.discordapp.com/embed/avatars/${parseInt(discriminator) % 5}.png`;
+
+            // 作成日（Snowflakeから計算）
+            const createdAtDate = new Date((id / 4194304) + 1420070400000);
+            const createdAtStr = createdAtDate.toLocaleString('ja-JP');
+
+            // Bot判定
+            const bot = data.bot ? 'Yes' : 'No';
+
+            // フラグ（バッジ）
+            const flagMap = {
+                1: 'Discord Employee',
+                2: 'Partnered Server Owner',
+                4: 'HypeSquad Events',
+                8: 'Bug Hunter Level 1',
+                16: 'House Bravery',
+                32: 'House Brilliance',
+                64: 'House Balance',
+                128: 'Early Supporter',
+                256: 'Team User',
+                512: 'Bug Hunter Level 2',
+                1024: 'Verified Bot',
+                2048: 'Early Verified Bot Developer',
+                4096: 'Discord Certified Moderator',
+                8192: 'Bot HTTP Interactions'
+            };
+            const flagsValue = data.public_flags || 0;
+            const flagList = [];
+            for (const [bit, name] of Object.entries(flagMap)) {
+                if (flagsValue & parseInt(bit)) flagList.push(name);
+            }
+            const flagStr = flagList.length > 0 ? flagList.join(', ') : 'None';
+
+            // バナー
+            const bannerHash = data.banner;
+            const bannerUrl = bannerHash
+                ? `https://cdn.discordapp.com/banners/${id}/${bannerHash}.png?size=256`
+                : 'None';
+
+            // DOMに反映
+            username.textContent = `${name}#${discriminator}`;
+            globalName.textContent = global;
+            userId.textContent = `ID: ${id}`;
+            avatar.src = avatarUrl;
+            avatar.alt = `${name}'s avatar`;
+            createdAt.textContent = createdAtStr;
+            isBot.textContent = bot;
+            flags.textContent = flagStr;
+            banner.textContent = bannerUrl;
+            tokenType.textContent = tokenTypeResult;
+
+            profileArea.classList.add('show');
+        }
+
+        function showError(msg) {
+            profileArea.classList.remove('show');
+            // エラー表示
+            profileArea.innerHTML = `
+                <div class="error-msg"> ${msg}</div>
+            `;
+            profileArea.classList.add('show');
+            // 3秒後にリセット
+            clearTimeout(window.errorTimer);
+            window.errorTimer = setTimeout(() => {
+                profileArea.classList.remove('show');
+                profileArea.innerHTML = `
+                    <div class="header">
+                        <img class="avatar" id="avatar" src="" alt="avatar" />
+                        <div class="name-area">
+                            <div class="username" id="username">--</div>
+                            <div class="global-name" id="globalName">--</div>
+                            <div class="id" id="userId">ID: --</div>
+                        </div>
+                    </div>
+                    <div class="details">
+                        <div class="row">
+                            <span class="label">Created At</span>
+                            <span class="value" id="createdAt">--</span>
+                        </div>
+                        <div class="row">
+                            <span class="label">Bot</span>
+                            <span class="value" id="isBot">--</span>
+                        </div>
+                        <div class="row">
+                            <span class="label">Flags</span>
+                            <span class="value" id="flags">--</span>
+                        </div>
+                        <div class="row">
+                            <span class="label">Banner</span>
+                            <span class="value" id="banner">--</span>
+                        </div>
+                        <div class="row">
+                            <span class="label">Token Type</span>
+                            <span class="value" id="tokenType">--</span>
+                        </div>
+                    </div>
+                `;
+                // 要素を再バインド（簡易対応）
+                location.reload();
+            }, 3000);
         }
     </script>
 
